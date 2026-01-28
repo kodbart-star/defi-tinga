@@ -1,0 +1,12 @@
+{
+  "1": {
+    "question": "Décris ton activité ou ton idée actuelle en une phrase simple.",
+    "recommandation": "Sois clair, pas impressionnant.",
+    "tip": "Si un enfant comprend, tu es sur la bonne voie."
+  },
+  "2": {
+    "question": "Quel est le problème principal que tu veux résoudre ?",
+    "recommandation": "Parle d’un problème réel.",
+    "tip": "Un vrai problème vaut mieux qu’une belle idée."
+  }
+}

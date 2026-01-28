@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Défi TINGA</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f7f7;
+  padding: 20px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+}
+.hidden { display: none; }
+button {
+  background: #000;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  width: 100%;
+  margin-top: 10px;
+  cursor: pointer;
+}
+textarea, input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+}
+.small {
+  font-size: 0.9em;
+  color: #555;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Défi TINGA – Jour <span id="jour"></span></h2>
+
+<div id="codeBloc">
+  <p>Entre ton code participant :</p>
+  <input type="text" id="code" placeholder="Ex: TG-014">
+  <button onclick="unlock()">Valider</button>
+</div>
+
+<div id="contenu" class="hidden">
+  <p><strong>Question</strong><br><span id="question"></span></p>
+  <p class="small"><strong>Recommandation :</strong> <span id="reco"></span></p>
+  <p class="small"><strong>Tip :</strong> <span id="tip"></span></p>
+
+  <textarea id="reponse" rows="5" placeholder="Ta réponse ici..."></textarea>
+  <button onclick="send()">Envoyer ma réponse</button>
+</div>
+
+</div>
+
+<script>
+// CONFIG
+const N8N_WEBHOOK = "https://TON-N8N/webhook/reponse-defi";
+const START_DATE = "2026-02-03"; // date officielle du défi
+
+// CALCUL JOUR
+function getDay() {
+  const start = new Date(START_DATE);
+  const today = new Date();
+  return Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+}
+
+let data = {};
+
+fetch("data.json")
+  .then(res => res.json())
+  .then(json => data = json);
+
+function unlock() {
+  const code = document.getElementById("code").value.trim();
+  if (code.length < 4) {
+    alert("Code invalide");
+    return;
+  }
+
+  const jour = getDay();
+  if (!data[jour]) {
+    alert("Le défi n'est pas actif aujourd'hui.");
+    return;
+  }
+
+  document.getElementById("jour").innerText = jour;
+  document.getElementById("question").innerText = data[jour].question;
+  document.getElementById("reco").innerText = data[jour].recommandation;
+  document.getElementById("tip").innerText = data[jour].tip;
+
+  document.getElementById("codeBloc").classList.add("hidden");
+  document.getElementById("contenu").classList.remove("hidden");
+}
+
+function send() {
+  const payload = {
+    code_participant: document.getElementById("code").value,
+    jour_defi: getDay(),
+    reponse: document.getElementById("reponse").value,
+    timestamp: new Date().toISOString()
+  };
+
+  fetch(N8N_WEBHOOK, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  alert("Réponse envoyée. Merci pour ton engagement.");
+  setTimeout(() => window.close(), 1500);
+}
+</script>
+
+</body>
+</html>
